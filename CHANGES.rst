@@ -5,6 +5,11 @@ Version 3.3.3
 
 Unreleased
 
+- Fix :class:`~fields.SelectField` (and :class:`~fields.RadioField`)
+  failing validation with "Not a valid choice." when no choice is
+  provided. An empty optional field is now valid, matching
+  :class:`~fields.SelectMultipleField`; use
+  :class:`~validators.DataRequired` to require a value. :issue:`952`
 - Fix :class:`~fields.SelectField` shorthand ``{value: label}`` choices
   with lazy labels, such as Flask-Babel's ``lazy_gettext``. Each character
   of the label was rendered as an option of an optgroup.

@@ -65,7 +65,7 @@ def test_defaults():
     form = F()
     assert form.a.data == "a"
     assert form.b.data is None
-    assert form.validate() is False
+    assert form.validate() is True
     assert form.a() == (
         '<select id="a" name="a"><option selected value="a">hello</option>'
         '<option value="btest">bye</option></select>'
@@ -124,10 +124,9 @@ def test_option_subfields_carry_parent_form():
 def test_default_coerce():
     F = make_form(a=SelectField(choices=[SelectChoice("a", "Foo")]))
     form = F(DummyPostData(a=[]))
-    assert not form.validate()
+    assert form.validate()
     assert form.a.data is None
-    assert len(form.a.errors) == 1
-    assert form.a.errors[0] == "Not a valid choice."
+    assert form.a.errors == []
 
 
 def test_validate_choices():
@@ -146,6 +145,38 @@ def test_validate_choices_when_empty():
     assert form.a.data == "b"
     assert len(form.a.errors) == 1
     assert form.a.errors[0] == "Not a valid choice."
+
+
+def test_no_choice_provided_is_valid():
+    F = make_form(
+        a=SelectField(
+            choices=[SelectChoice(1, "Choice 1"), SelectChoice(2, "Choice 2")]
+        )
+    )
+    form = F()
+    assert form.a.data is None
+    assert form.validate()
+    assert form.a.errors == []
+
+
+def test_no_choice_provided_with_data_required():
+    F = make_form(
+        a=SelectField(
+            choices=[SelectChoice(1, "Choice 1"), SelectChoice(2, "Choice 2")],
+            validators=[validators.DataRequired()],
+        )
+    )
+    form = F()
+    assert not form.validate()
+    assert form.a.errors == ["This field is required."]
+
+
+def test_empty_string_is_not_a_valid_choice():
+    F = make_form(a=SelectField(choices=[SelectChoice("a", "Foo")]))
+    form = F(DummyPostData(a=[""]))
+    assert not form.validate()
+    assert form.a.data == ""
+    assert form.a.errors == ["Not a valid choice."]
 
 
 def test_invalid_value_message():

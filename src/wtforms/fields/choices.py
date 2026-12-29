@@ -493,6 +493,9 @@ class SelectField(SelectFieldBase):
         if self.choices is None:
             raise TypeError(self.gettext("Choices cannot be None."))
 
+        if self.data is None:
+            return
+
         if not any(choice.selected for choice in self._iter_choices_normalized()):
             raise ValidationError(
                 self.invalid_choice_message or self.gettext("Not a valid choice.")
